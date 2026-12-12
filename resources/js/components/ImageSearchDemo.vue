@@ -2,7 +2,6 @@
 import { computed, ref } from 'vue';
 import axios from 'axios';
 import CodePreview from './CodePreview.vue';
-import GridCrosshairs from './GridCrosshairs.vue';
 import { IMAGE_SUGGESTIONS } from '../data/landingExamples';
 
 const props = defineProps({
@@ -132,16 +131,14 @@ const resetToText = () => {
 </script>
 
 <template>
-    <section id="image-search" class="dark relative scroll-mt-16 border-t border-[#eaeaea] bg-[#0a0a0a] text-[#fafafa] dark:border-white/[0.1]">
-        <GridCrosshairs />
-
-        <div class="flex flex-col gap-6 border-b border-white/[0.08] px-6 pt-16 pb-8 sm:px-10 lg:flex-row lg:items-end lg:justify-between">
+    <section id="image-search" class="dark overflow-hidden rounded-2xl bg-[#0a0a0a] text-[#fafafa]">
+        <div class="flex flex-col gap-6 border-b border-white/[0.08] px-6 pt-9 pb-8 sm:px-10 lg:flex-row lg:items-end lg:justify-between">
             <div class="max-w-xl">
                 <h2 class="text-balance text-[32px] leading-[1.05] font-semibold tracking-[-0.035em] text-white sm:text-[44px]">
-                    Search photos with words, then with a photo.
+                    Image search
                 </h2>
                 <p class="mt-4 max-w-[30rem] text-[16px] leading-[1.6] text-[#a1a1aa]">
-                    The same builder runs CLIP image search. Type a subject, then click any result to find photos that look like it.
+                    Describe a subject, then select a photo to find similar images with CLIP.
                 </p>
             </div>
 

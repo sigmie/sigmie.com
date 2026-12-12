@@ -3,7 +3,6 @@ import { computed, onUnmounted, ref } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import axios from 'axios';
 import CodePreview from './CodePreview.vue';
-import GridCrosshairs from './GridCrosshairs.vue';
 import { MCP_CONFIG_JSON, PLATFORM_REFERENCES } from '../data/landingExamples';
 
 const props = defineProps({
@@ -113,14 +112,12 @@ onUnmounted(() => clearTimeout(copyTimer));
 </script>
 
 <template>
-    <section id="platform" class="relative scroll-mt-16 border-t border-[#eaeaea] bg-white dark:border-white/[0.1] dark:bg-black">
-        <GridCrosshairs />
-
+    <section id="platform" class="my-16 overflow-hidden rounded-2xl border border-black/10 bg-white dark:border-white/15 dark:bg-black">
         <div class="grid divide-y divide-[#eaeaea] lg:grid-cols-12 lg:divide-x lg:divide-y-0 dark:divide-white/[0.1]">
             <div class="flex min-w-0 flex-col lg:col-span-6">
-                <div class="border-b border-[#eaeaea] px-6 pt-16 pb-8 sm:px-10 dark:border-white/[0.1]">
+                <div class="border-b border-[#eaeaea] px-6 pt-9 pb-8 sm:px-10 dark:border-white/[0.1]">
                     <h2 class="text-balance text-[28px] leading-[1.08] font-semibold tracking-[-0.035em] text-[#171717] sm:text-[34px] dark:text-[#fafafa]">
-                        One builder for the whole index.
+                        Explore the PHP API
                     </h2>
                 </div>
 
@@ -168,9 +165,9 @@ onUnmounted(() => clearTimeout(copyTimer));
             </div>
 
             <div class="flex min-w-0 flex-col lg:col-span-6">
-                <div class="border-b border-[#eaeaea] px-6 pt-16 pb-8 sm:px-10 dark:border-white/[0.1]">
+                <div class="border-b border-[#eaeaea] px-6 pt-9 pb-8 sm:px-10 dark:border-white/[0.1]">
                     <h2 class="text-balance text-[28px] leading-[1.08] font-semibold tracking-[-0.035em] text-[#171717] sm:text-[34px] dark:text-[#fafafa]">
-                        The docs, inside your coding agent.
+                        Connect your coding agent
                     </h2>
                     <p class="mt-3 text-[15px] leading-relaxed text-[#525252] dark:text-[#a1a1aa]">
                         Connect Claude Code or Cursor to <code class="font-mono text-[13px] text-[#171717] dark:text-[#fafafa]">https://sigmie.com/mcp</code> to query <code class="font-mono text-[13px] text-[#171717] dark:text-[#fafafa]">search_docs</code>, <code class="font-mono text-[13px] text-[#171717] dark:text-[#fafafa]">read_doc</code>, and <code class="font-mono text-[13px] text-[#171717] dark:text-[#fafafa]">list_docs</code> against Sigmie v2.

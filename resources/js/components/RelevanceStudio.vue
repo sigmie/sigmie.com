@@ -1,9 +1,8 @@
 <script setup>
 import { computed, nextTick, ref, watch } from 'vue';
-import { Link } from '@inertiajs/vue3';
+import { MagnifyingGlassIcon, ArrowTurnDownLeftIcon } from '@heroicons/vue/24/outline';
 import axios from 'axios';
 import CodePreview from './CodePreview.vue';
-import CopyCommand from './CopyCommand.vue';
 import OrbitalRelevancePlot from './OrbitalRelevancePlot.vue';
 import { RELEVANCE_MODES, RELEVANCE_PRESETS, TYPE_FILTERS } from '../data/landingExamples';
 
@@ -270,275 +269,237 @@ const statusLine = computed(() => (
 </script>
 
 <template>
-    <section class="relative bg-white dark:bg-black" :class="`mode-${activeMode}`">
-        <div class="relative grid overflow-hidden lg:grid-cols-12">
-            <div aria-hidden="true" class="brand-glow pointer-events-none absolute inset-0"></div>
-            <div class="relative px-6 pt-10 pb-8 sm:px-10 sm:pt-16 sm:pb-12 lg:col-span-7">
-                <h1 class="max-w-[15ch] text-balance text-[38px] leading-[1] sm:leading-[0.98] font-semibold tracking-[-0.04em] text-[#171717] sm:text-[60px] lg:text-[68px] dark:text-[#fafafa]">
-                    See what makes a result rank.
-                </h1>
-
-                <p class="mt-5 max-w-[34rem] text-[16.5px] leading-[1.6] text-[#525252] sm:text-[18px] dark:text-[#a1a1aa]">
-                    Sigmie is a PHP library for keyword, semantic and hybrid search on Elasticsearch and OpenSearch. Change one line of the query and watch the ranking reorder live.
+    <section id="playground" class="py-12 sm:py-16" :class="`mode-${activeMode}`">
+        <div class="mb-7 flex flex-wrap items-center justify-between gap-5">
+            <div>
+                <h2 class="text-[32px] leading-tight font-semibold tracking-[-0.04em] sm:text-[42px]">Search playground</h2>
+                <p class="mt-2 text-[16px] leading-relaxed text-muted-ink dark:text-gray-300">
+                    Search movie and TV plots, then switch modes to compare rankings.
                 </p>
-
-                <div class="mt-7 flex flex-wrap items-center gap-3">
-                    <Link
-                        href="/docs/v2/quick-start"
-                        class="press inline-flex items-center rounded-full bg-[#171717] px-5 whitespace-nowrap py-2.5 text-[14px] font-medium text-white hover:bg-black dark:bg-[#fafafa] dark:text-[#171717] dark:hover:bg-white"
-                    >
-                        Read the quick start
-                    </Link>
-                    <CopyCommand command="composer require sigmie/sigmie" />
-                </div>
             </div>
-
-            <form
-                class="relative flex flex-col justify-center gap-5 border-t border-[#eaeaea] bg-white/45 px-6 py-7 sm:px-10 lg:col-span-5 lg:border-t-0 lg:border-l lg:px-8 dark:border-white/[0.1] dark:bg-black/35"
-                @submit.prevent="submitQuery"
-            >
-                <div>
-                    <label for="relevance-query" class="text-[13px] font-medium text-[#171717] dark:text-[#fafafa]">
-                        Search movie and TV show plots
-                    </label>
-                    <div class="mt-2 flex items-center gap-2">
-                        <input
-                            id="relevance-query"
-                            v-model="searchQuery"
-                            type="text"
-                            autocomplete="off"
-                            placeholder="Describe a plot or mood…"
-                            class="min-w-0 flex-1 rounded-full border border-[#e5e5e5] bg-white px-4 py-2 text-[14px] text-[#171717] placeholder:text-[#737373] focus:border-[#171717] focus:ring-0 dark:border-white/[0.14] dark:bg-black dark:text-[#fafafa] dark:placeholder:text-[#8b8b93] dark:focus:border-white/50"
-                        />
-                        <button
-                            type="submit"
-                            :disabled="isLoading"
-                            class="press shrink-0 rounded-full bg-[#171717] px-4 py-2 text-[13.5px] font-medium text-white hover:bg-black disabled:opacity-50 dark:bg-[#fafafa] dark:text-[#171717] dark:hover:bg-white"
-                        >
-                            Search
-                        </button>
-                    </div>
-                    <div class="mt-3 flex flex-wrap gap-1.5" role="group" aria-label="Example queries">
-                        <button
-                            v-for="preset in RELEVANCE_PRESETS"
-                            :key="preset.query"
-                            type="button"
-                            class="press rounded-full border px-2.5 py-1 text-[12.5px]"
-                            :class="searchQuery.trim() === preset.query
-                                ? 'border-[#171717] text-[#171717] dark:border-[#fafafa] dark:text-[#fafafa]'
-                                : 'border-[#e5e5e5] text-[#525252] hover:border-[#a3a3a3] hover:text-[#171717] dark:border-white/[0.14] dark:text-[#a1a1aa] dark:hover:text-white'"
-                            @click="selectPreset(preset.query)"
-                        >
-                            {{ preset.label }}
-                        </button>
-                    </div>
-                </div>
-
-                <div>
-                    <div
-                        class="grid grid-cols-3 rounded-full border border-[#e5e5e5] bg-white p-1 dark:border-white/[0.14] dark:bg-black"
-                        role="group"
-                        aria-label="Ranking mode"
-                    >
-                        <button
-                            v-for="mode in RELEVANCE_MODES"
-                            :key="mode.id"
-                            type="button"
-                            :aria-pressed="activeMode === mode.id"
-                            class="press inline-flex items-center justify-center gap-1.5 rounded-full py-1.5 text-[13.5px] font-medium"
-                            :class="[`mode-${mode.id}`, activeMode === mode.id
-                                ? 'bg-(--mode) text-(--mode-on)'
-                                : 'text-[#525252] hover:text-[#171717] dark:text-[#a1a1aa] dark:hover:text-white']"
-                            @click="selectMode(mode.id)"
-                        >
-                            <span
-                                aria-hidden="true"
-                                class="h-1.5 w-1.5 rounded-full"
-                                :class="activeMode === mode.id ? 'bg-(--mode-on)' : 'bg-(--mode)'"
-                            ></span>
-                            {{ mode.label }}
-                        </button>
-                    </div>
-                    <p class="mt-2.5 min-h-[2.6em] text-[13px] leading-[1.45] text-[#525252] dark:text-[#a1a1aa]">
-                        {{ activeModeMeta.detail }}
-                    </p>
-                </div>
-
-                <div class="flex items-center gap-3">
-                    <span id="type-filter-label" class="text-[13px] text-[#525252] dark:text-[#a1a1aa]">Show</span>
-                    <div class="inline-flex gap-1" role="group" aria-labelledby="type-filter-label">
-                        <button
-                            v-for="opt in TYPE_FILTERS"
-                            :key="opt.id"
-                            type="button"
-                            :aria-pressed="activeFilterId === opt.id"
-                            class="press rounded-full px-3 py-1 text-[13px] font-medium"
-                            :class="activeFilterId === opt.id
-                                ? 'bg-[#e9e9eb] text-[#171717] dark:bg-white/[0.14] dark:text-white'
-                                : 'text-[#525252] hover:text-[#171717] dark:text-[#a1a1aa] dark:hover:text-white'"
-                            @click="selectFilter(opt.id)"
-                        >
-                            {{ opt.label }}
-                        </button>
-                    </div>
-                </div>
-            </form>
-        </div>
-
-        <div class="grid border-t border-[#eaeaea] lg:grid-cols-12 dark:border-white/[0.1]">
-            <div class="flex min-w-0 flex-col border-b border-[#eaeaea] lg:col-span-6 lg:border-r lg:border-b-0 dark:border-white/[0.1]">
-                <div class="flex items-baseline justify-between px-6 pt-5 sm:px-10 lg:px-8">
-                    <h2 class="text-[14px] font-medium text-[#171717] dark:text-[#fafafa]">Rank orbit</h2>
-                    <span class="text-[13px] text-[#737373] dark:text-[#8b8b93]">Inner ring is rank 1</span>
-                </div>
-                <div class="flex flex-1 items-center justify-center px-3 py-4 sm:px-6">
-                    <OrbitalRelevancePlot
-                        :query="searchQuery"
-                        :mode="activeMode"
-                        :items="results"
-                        :active-index="activeIndex"
-                        :pulse-key="pulseKey"
-                        :deltas="rankDeltas"
-                        :loading="isLoading"
-                        @select="(idx) => { activeIndex = idx; }"
-                    />
-                </div>
-            </div>
-
-            <div class="flex min-w-0 flex-col lg:col-span-6">
-                <div class="flex items-baseline justify-between gap-4 px-6 pt-5 pb-3 sm:px-10 lg:px-8">
-                    <h2 class="text-[14px] font-medium text-[#171717] dark:text-[#fafafa]">Top 5</h2>
-                    <span class="truncate text-[13px] tabular-nums text-[#737373] dark:text-[#8b8b93]">{{ statusLine }}</span>
-                </div>
-
-                <div class="sr-only" aria-live="polite" aria-atomic="true">
-                    {{ liveAnnouncement }}
-                </div>
-
-                <p v-if="errorMessage" class="px-6 pb-8 text-[14px] text-[#525252] sm:px-10 lg:px-8 dark:text-[#a1a1aa]">
-                    {{ errorMessage }} Try one of the example queries above.
-                </p>
-
-                <TransitionGroup
-                    v-else
-                    tag="ol"
-                    move-class="rank-move"
-                    class="flex-1 transition-opacity duration-200"
-                    :class="isLoading ? 'opacity-60' : ''"
-                    aria-label="Ranked search results"
+            <div class="grid w-full grid-cols-3 rounded-full bg-[#f2f2f0] p-1 sm:w-auto dark:bg-white/10" role="group" aria-label="Ranking mode">
+                <button
+                    v-for="mode in RELEVANCE_MODES"
+                    :key="mode.id"
+                    type="button"
+                    :aria-pressed="activeMode === mode.id"
+                    class="press inline-flex items-center justify-center gap-2 rounded-full px-2 py-2.5 text-[13px] font-medium sm:px-5 sm:text-[14px]"
+                    :class="activeMode === mode.id
+                        ? 'bg-white text-graphite shadow-sm dark:bg-gray-800 dark:text-white'
+                        : 'text-muted-ink hover:text-black dark:text-gray-300 dark:hover:text-white'"
+                    @click="selectMode(mode.id)"
                 >
-                    <li
-                        v-for="(item, index) in results"
-                        :key="item._id || index"
-                        class="border-t border-[#f0f0f0] bg-white dark:border-white/[0.07] dark:bg-black"
-                    >
-                        <button
-                            type="button"
-                            class="flex w-full items-start gap-4 px-6 py-3.5 text-left sm:px-10 lg:px-8"
-                            :class="activeIndex === index ? 'bg-[#fafafa] dark:bg-white/[0.04]' : ''"
-                            :aria-current="activeIndex === index ? 'true' : undefined"
-                            @mouseenter="activeIndex = index"
-                            @focus="activeIndex = index"
-                            @click="activeIndex = index"
-                            @keydown="onResultKeyDown"
-                        >
-                            <span
-                                class="mt-px flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[12px] font-semibold tabular-nums"
-                                :class="index === 0
-                                    ? 'bg-(--mode) text-(--mode-on)'
-                                    : 'border border-[#e5e5e5] text-[#404040] dark:border-white/[0.16] dark:text-[#d4d4d8]'"
-                            >
-                                {{ index + 1 }}
-                            </span>
-
-                            <span class="min-w-0 flex-1">
-                                <span class="flex flex-wrap items-baseline gap-x-2">
-                                    <span class="text-[15px] font-semibold text-[#171717] dark:text-[#fafafa]">{{ item.title }}</span>
-                                    <span class="text-[13px] text-[#737373] dark:text-[#8b8b93]">{{ item.type }}, {{ item.release_year }}</span>
-                                </span>
-                                <span class="mt-0.5 line-clamp-1 text-[13.5px] leading-snug text-[#525252] dark:text-[#a1a1aa]">
-                                    {{ item.description }}
-                                </span>
-                            </span>
-
-                            <span class="flex shrink-0 flex-col items-end gap-0.5 tabular-nums">
-                                <span class="text-[13px] text-[#404040] dark:text-[#d4d4d8]">{{ Number(item._score ?? 0).toFixed(2) }}</span>
-                                <span
-                                    v-if="deltaLabel(item._id)"
-                                    class="text-[12px] font-medium"
-                                    :class="deltaLabel(item._id).tone === 'up' ? 'text-(--mode)' : 'text-[#737373] dark:text-[#8b8b93]'"
-                                >
-                                    <span aria-hidden="true">{{ deltaLabel(item._id).text }}</span>
-                                    <span class="sr-only">{{ deltaLabel(item._id).label }}</span>
-                                </span>
-                            </span>
-                        </button>
-                    </li>
-                </TransitionGroup>
+                    <svg class="size-[17px]" :class="{ 'text-(--mode)': activeMode === mode.id }" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+                        <path v-if="mode.id === 'keyword'" d="M3 5h14M3 10h9M3 15h12" />
+                        <g v-else-if="mode.id === 'hybrid'"><circle cx="7" cy="10" r="5.4"/><circle cx="13" cy="10" r="5.4"/></g>
+                        <g v-else><circle cx="5" cy="14" r="2.3"/><circle cx="15" cy="6" r="2.3"/><circle cx="5" cy="5" r="2.3"/><path d="M5 8v3m2 2 6-5"/></g>
+                    </svg>
+                    {{ mode.label }}
+                </button>
             </div>
         </div>
 
-        <div class="border-t border-[#eaeaea] bg-(--code-bg) dark:border-white/[0.1]">
-            <div v-if="!inspectOpen">
-                <CodePreview
-                    :code="phpCode"
-                    filename="Search.php"
-                    language="php"
-                    :flat="true"
-                    :compact="true"
-                    :highlight-lines="highlightedPhpLines"
-                >
-                    <template #badge>
-                        <button
-                            ref="showRequestButton"
-                            type="button"
-                            class="press inline-flex items-center gap-1.5 rounded-full border border-(--code-border) px-3 py-1 text-[12px] text-(--code-fg) hover:border-(--code-muted)"
-                            aria-expanded="false"
-                            @click="setInspectOpen(true)"
-                        >
-                            Show the {{ engineName }} request
-                        </button>
-                    </template>
-                </CodePreview>
+        <form class="mb-6" @submit.prevent="submitQuery">
+            <label for="relevance-query" class="sr-only">Search movie and TV show plots</label>
+            <div class="flex items-center gap-3 rounded-2xl border border-black/15 bg-white p-2 pl-4 focus-within:border-orange-ink sm:gap-4 sm:pl-5 dark:border-white/25 dark:bg-gray-950 dark:focus-within:border-magic-orange">
+                <MagnifyingGlassIcon class="size-6 shrink-0 text-muted-ink dark:text-gray-300" aria-hidden="true" />
+                <input
+                    id="relevance-query"
+                    v-model="searchQuery"
+                    type="text"
+                    autocomplete="off"
+                    placeholder="Describe a plot or mood…"
+                    class="min-w-0 flex-1 border-0 bg-transparent px-0 py-2 text-[16px] outline-none placeholder:text-muted-ink focus:ring-0 sm:text-[18px] dark:placeholder:text-gray-400"
+                />
+                <button type="submit" :disabled="isLoading || !searchQuery.trim()" class="press flex h-11 shrink-0 items-center gap-3 rounded-xl bg-graphite px-4 text-[14px] font-medium text-white hover:bg-black disabled:opacity-50 sm:px-5 dark:bg-white dark:text-black">
+                    Search <ArrowTurnDownLeftIcon class="hidden size-4 sm:block" aria-hidden="true" />
+                </button>
             </div>
-
-            <div v-else id="request-inspector-panel">
-                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-(--code-border) bg-(--code-bar) px-6 py-3 sm:px-10 lg:px-8">
-                    <p class="text-[13px] text-(--code-muted)">
-                        The JSON the builder sent to {{ engineName }} for this search, {{ dslLineCount }} lines.
-                    </p>
+            <div class="mt-4 flex flex-wrap items-baseline justify-between gap-4 text-[13px] text-muted-ink dark:text-gray-300">
+                <div class="flex flex-wrap items-baseline gap-x-4 gap-y-2" role="group" aria-label="Example queries">
+                    <span>Try</span>
                     <button
-                        ref="hideRequestButton"
+                        v-for="preset in RELEVANCE_PRESETS"
+                        :key="preset.query"
                         type="button"
-                        class="press rounded-full border border-(--code-border) px-3 py-1 text-[12px] text-(--code-fg) hover:border-(--code-muted)"
-                        aria-expanded="true"
-                        @click="setInspectOpen(false)"
-                    >
-                        Hide request
-                    </button>
+                        class="underline decoration-black/20 underline-offset-4 hover:text-graphite dark:decoration-white/30 dark:hover:text-white"
+                        :class="{ 'font-medium text-graphite decoration-magic-orange dark:text-white': searchQuery.trim() === preset.query }"
+                        @click="selectPreset(preset.query)"
+                    >{{ preset.label }}</button>
                 </div>
+                <div class="inline-flex gap-1" role="group" aria-label="Show titles by type">
+                    <button
+                        v-for="opt in TYPE_FILTERS"
+                        :key="opt.id"
+                        type="button"
+                        :aria-pressed="activeFilterId === opt.id"
+                        class="press rounded-full px-3 py-1 font-medium hover:text-graphite dark:hover:text-white"
+                        :class="{ 'bg-fog text-graphite dark:bg-white/15 dark:text-white': activeFilterId === opt.id }"
+                        @click="selectFilter(opt.id)"
+                    >{{ opt.label }}</button>
+                </div>
+            </div>
+        </form>
 
-                <div class="grid divide-y divide-(--code-border) lg:grid-cols-12 lg:divide-x lg:divide-y-0">
-                    <div class="min-w-0 lg:col-span-5">
-                        <CodePreview
-                            :code="phpCode"
-                            filename="Search.php"
-                            language="php"
-                            :flat="true"
-                            :compact="true"
-                            :highlight-lines="highlightedPhpLines"
+        <div class="overflow-hidden rounded-2xl border border-black/10 dark:border-white/15">
+            <div class="grid lg:grid-cols-12">
+                <div class="flex min-w-0 flex-col border-b border-[#eaeaea] lg:col-span-6 lg:border-r lg:border-b-0 dark:border-white/[0.1]">
+                    <div class="flex items-baseline justify-between px-6 pt-5 sm:px-10 lg:px-8">
+                        <h3 class="text-[14px] font-medium text-[#171717] dark:text-[#fafafa]">Ranking map</h3>
+                        <span class="text-[13px] text-[#737373] dark:text-[#8b8b93]">Rank 1 on the inner ring</span>
+                    </div>
+                    <p class="px-6 pt-3 text-[13px] leading-relaxed text-muted-ink lg:px-8 dark:text-gray-300">{{ activeModeMeta.detail }}</p>
+                    <div class="flex flex-1 items-center justify-center px-3 py-4 sm:px-6">
+                        <OrbitalRelevancePlot
+                            :query="searchQuery"
+                            :mode="activeMode"
+                            :items="results"
+                            :active-index="activeIndex"
+                            :pulse-key="pulseKey"
+                            :deltas="rankDeltas"
+                            :loading="isLoading"
+                            @select="(idx) => { activeIndex = idx; }"
                         />
                     </div>
-                    <div class="min-w-0 lg:col-span-7">
-                        <CodePreview
-                            :code="formattedDsl"
-                            :filename="`${engineName.toLowerCase()}-request.json`"
-                            language="json"
-                            :flat="true"
-                            :compact="true"
-                            :highlight-lines="dslHighlightLines"
-                            max-height-class="max-h-[340px] overflow-y-auto"
-                        />
+                </div>
+
+                <div class="flex min-w-0 flex-col lg:col-span-6">
+                    <div class="flex items-baseline justify-between gap-4 px-6 pt-5 pb-3 sm:px-10 lg:px-8">
+                        <h3 class="text-[14px] font-medium text-[#171717] dark:text-[#fafafa]">Results</h3>
+                        <span class="truncate text-[13px] tabular-nums text-[#737373] dark:text-[#8b8b93]">{{ statusLine }}</span>
+                    </div>
+
+                    <div class="sr-only" aria-live="polite" aria-atomic="true">
+                        {{ liveAnnouncement }}
+                    </div>
+
+                    <p v-if="errorMessage" role="alert" class="px-6 pb-8 text-[14px] text-[#525252] sm:px-10 lg:px-8 dark:text-[#a1a1aa]">
+                        {{ errorMessage }} Try one of the example queries above.
+                    </p>
+
+                    <p v-else-if="!results.length && !isLoading" role="status" class="px-6 py-6 text-sm lg:px-8">No matching titles. Try a different plot or filter.</p>
+                    <TransitionGroup
+                        v-else
+                        tag="ol"
+                        move-class="rank-move"
+                        class="flex-1 transition-opacity duration-200"
+                        :class="isLoading ? 'opacity-60' : ''"
+                        aria-label="Ranked search results"
+                    >
+                        <li
+                            v-for="(item, index) in results"
+                            :key="item._id || index"
+                            class="border-t border-[#f0f0f0] bg-white dark:border-white/[0.07] dark:bg-black"
+                        >
+                            <button
+                                type="button"
+                                class="flex w-full items-start gap-4 px-6 py-3.5 text-left sm:px-10 lg:px-8"
+                                :class="activeIndex === index ? 'bg-[#fafafa] dark:bg-white/[0.04]' : ''"
+                                :aria-current="activeIndex === index ? 'true' : undefined"
+                                @mouseenter="activeIndex = index"
+                                @focus="activeIndex = index"
+                                @click="activeIndex = index"
+                                @keydown="onResultKeyDown"
+                            >
+                                <span
+                                    class="mt-px flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[12px] font-semibold tabular-nums"
+                                    :class="index === 0
+                                        ? 'bg-(--mode) text-(--mode-on)'
+                                        : 'border border-[#e5e5e5] text-[#404040] dark:border-white/[0.16] dark:text-[#d4d4d8]'"
+                                >
+                                    {{ index + 1 }}
+                                </span>
+
+                                <span class="min-w-0 flex-1">
+                                    <span class="flex flex-wrap items-baseline gap-x-2">
+                                        <span class="text-[15px] font-semibold text-[#171717] dark:text-[#fafafa]">{{ item.title }}</span>
+                                        <span class="text-[13px] text-[#737373] dark:text-[#8b8b93]">{{ item.type }}, {{ item.release_year }}</span>
+                                    </span>
+                                    <span class="mt-0.5 line-clamp-1 text-[13.5px] leading-snug text-[#525252] dark:text-[#a1a1aa]">
+                                        {{ item.description }}
+                                    </span>
+                                </span>
+
+                                <span class="flex shrink-0 flex-col items-end gap-0.5 tabular-nums">
+                                    <span class="text-[13px] text-[#404040] dark:text-[#d4d4d8]">{{ Number(item._score ?? 0).toFixed(2) }}</span>
+                                    <span
+                                        v-if="deltaLabel(item._id)"
+                                        class="text-[12px] font-medium"
+                                        :class="deltaLabel(item._id).tone === 'up' ? 'text-(--mode)' : 'text-[#737373] dark:text-[#8b8b93]'"
+                                    >
+                                        <span aria-hidden="true">{{ deltaLabel(item._id).text }}</span>
+                                        <span class="sr-only">{{ deltaLabel(item._id).label }}</span>
+                                    </span>
+                                </span>
+                            </button>
+                        </li>
+                    </TransitionGroup>
+                </div>
+            </div>
+
+            <div class="border-t border-[#eaeaea] bg-(--code-bg) dark:border-white/[0.1]">
+                <div v-if="!inspectOpen">
+                    <CodePreview
+                        :code="phpCode"
+                        filename="Search.php"
+                        language="php"
+                        :flat="true"
+                        :compact="true"
+                        :highlight-lines="highlightedPhpLines"
+                    >
+                        <template #badge>
+                            <button
+                                ref="showRequestButton"
+                                type="button"
+                                class="press inline-flex items-center gap-1.5 rounded-full border border-(--code-border) px-3 py-1 text-[12px] text-(--code-fg) hover:border-(--code-muted)"
+                                aria-expanded="false"
+                                @click="setInspectOpen(true)"
+                            >
+                                <span class="sm:hidden">Request</span>
+                                <span class="hidden sm:inline">Show the {{ engineName }} request</span>
+                            </button>
+                        </template>
+                    </CodePreview>
+                </div>
+
+                <div v-else id="request-inspector-panel">
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-(--code-border) bg-(--code-bar) px-6 py-3 sm:px-10 lg:px-8">
+                        <p class="text-[13px] text-(--code-muted)">
+                            The JSON the builder sent to {{ engineName }} for this search, {{ dslLineCount }} lines.
+                        </p>
+                        <button
+                            ref="hideRequestButton"
+                            type="button"
+                            class="press rounded-full border border-(--code-border) px-3 py-1 text-[12px] text-(--code-fg) hover:border-(--code-muted)"
+                            aria-expanded="true"
+                            @click="setInspectOpen(false)"
+                        >
+                            Hide request
+                        </button>
+                    </div>
+
+                    <div class="grid divide-y divide-(--code-border) lg:grid-cols-12 lg:divide-x lg:divide-y-0">
+                        <div class="min-w-0 lg:col-span-5">
+                            <CodePreview
+                                :code="phpCode"
+                                filename="Search.php"
+                                language="php"
+                                :flat="true"
+                                :compact="true"
+                                :highlight-lines="highlightedPhpLines"
+                            />
+                        </div>
+                        <div class="min-w-0 lg:col-span-7">
+                            <CodePreview
+                                :code="formattedDsl"
+                                :filename="`${engineName.toLowerCase()}-request.json`"
+                                language="json"
+                                :flat="true"
+                                :compact="true"
+                                :highlight-lines="dslHighlightLines"
+                                max-height-class="max-h-[340px] overflow-y-auto"
+                            />
+                        </div>
                     </div>
                 </div>
             </div>

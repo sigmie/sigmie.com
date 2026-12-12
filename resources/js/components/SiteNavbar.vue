@@ -9,7 +9,7 @@ import { useChatPanel } from '../composables/useChatPanel';
 
 // Docs pages pass their page list; phones get it in the menu, since the
 // docs sidebar shows from lg up.
-const props = defineProps({
+defineProps({
     navigation: {
         type: Array,
         default: null,
@@ -17,7 +17,14 @@ const props = defineProps({
 });
 
 const page = usePage();
-const menuBreakpoint = computed(() => (props.navigation ? 'lg:hidden' : 'md:hidden'));
+const isHome = computed(() => page.component === 'Welcome');
+const homeLinks = [
+    { label: 'PHP docs', href: '/docs/v2/introduction' },
+    { label: 'Rust example', href: '#rust' },
+    { label: 'Playground', href: '#playground' },
+    { label: 'Image search', href: '#image-search' },
+    { label: 'MCP server', href: '/docs/v2/mcp' },
+];
 
 const { toggleTheme } = useTheme();
 const { enabled, showColumn, openChat } = useChatPanel();
@@ -58,9 +65,13 @@ const headerClass = computed(() => ({
         :class="headerClass"
     >
         <div class="mx-auto flex h-full w-full max-w-site items-center justify-between gap-4 px-6 sm:px-10">
-            <Link href="/" aria-label="Sigmie home" class="shrink-0" @click="closeMenu">
-                <Logo :height="24" />
+            <Link href="/" aria-label="Sigmie home" class="flex shrink-0 items-center" @click="closeMenu">
+                <Logo :height="isHome ? 30 : 24" />
             </Link>
+
+            <nav v-if="isHome" aria-label="Main" class="mr-auto ml-8 hidden items-center gap-7 text-[14px] font-medium text-charcoal lg:flex dark:text-gray-200">
+                <a v-for="link in homeLinks" :key="link.href" :href="link.href" class="hover:text-orange-ink dark:hover:text-[#ff7b47]">{{ link.label }}</a>
+            </nav>
 
             <div class="flex items-center gap-2">
                 <button
@@ -132,8 +143,7 @@ const headerClass = computed(() => ({
 
                 <button
                     type="button"
-                    class="inline-flex h-9 w-9 items-center justify-center rounded-full transition-colors text-[#525252] hover:bg-[#f4f4f5] hover:text-[#171717] dark:text-[#a1a1aa] dark:hover:bg-white/[0.06] dark:hover:text-white"
-                    :class="menuBreakpoint"
+                    class="inline-flex h-9 w-9 items-center justify-center rounded-full transition-colors text-[#525252] hover:bg-[#f4f4f5] hover:text-[#171717] lg:hidden dark:text-[#a1a1aa] dark:hover:bg-white/[0.06] dark:hover:text-white"
                     :aria-expanded="menuOpen"
                     :aria-label="menuOpen ? 'Close menu' : 'Open menu'"
                     @click="menuOpen = !menuOpen"
@@ -151,13 +161,15 @@ const headerClass = computed(() => ({
 
     <div
         v-if="menuOpen"
-        class="fixed inset-x-0 top-16 z-40 max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-b border-[#eaeaea] bg-white dark:border-white/[0.1] dark:bg-black"
-        :class="[menuBreakpoint, { 'xl:right-[400px]': showColumn }]"
+        class="fixed inset-x-0 top-16 z-40 max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-b border-[#eaeaea] bg-white lg:hidden dark:border-white/[0.1] dark:bg-black"
     >
         <nav class="mx-auto max-w-site px-6 pt-4 pb-8 sm:px-10" aria-label="Mobile">
             <DocsNav v-if="navigation" class="mb-6" :navigation="navigation" :current-path="page.url" @navigate="closeMenu" />
 
             <div class="divide-y divide-[#eaeaea] border-y border-[#eaeaea] dark:divide-white/[0.1] dark:border-white/[0.1]">
+                <template v-if="isHome">
+                    <a v-for="link in homeLinks" :key="link.href" :href="link.href" class="block py-3 text-[15px] font-medium" @click="closeMenu">{{ link.label }}</a>
+                </template>
                 <a
                     href="https://github.com/sigmie/sigmie"
                     target="_blank"

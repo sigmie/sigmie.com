@@ -9,7 +9,7 @@ import { Link } from '@inertiajs/vue3';
                 <div class="col-span-2 md:col-span-1">
                     <h2 class="mb-4 text-[13px] font-semibold uppercase tracking-wider text-muted-ink dark:text-[#9ca3af]">Sigmie</h2>
                     <p class="text-[14px] leading-relaxed text-charcoal dark:text-gray-400">
-                        Fluent Elasticsearch and OpenSearch library for PHP and Laravel.
+                        Search Elasticsearch and OpenSearch with PHP or Rust.
                     </p>
                     <div class="mt-5 flex items-center gap-3">
                         <img
@@ -34,7 +34,7 @@ import { Link } from '@inertiajs/vue3';
                 </div>
 
                 <div>
-                    <h2 class="mb-4 text-[13px] font-semibold uppercase tracking-wider text-muted-ink dark:text-[#9ca3af]">Documentation</h2>
+                    <h2 class="mb-4 text-[13px] font-semibold uppercase tracking-wider text-muted-ink dark:text-[#9ca3af]">PHP documentation</h2>
                     <ul class="space-y-2 text-[14px]">
                         <li><Link href="/docs/v2/introduction" class="text-charcoal transition-colors hover:text-orange-ink dark:text-gray-300 dark:hover:text-[#ff7b47]">Introduction</Link></li>
                         <li><Link href="/docs/v2/quick-start" class="text-charcoal transition-colors hover:text-orange-ink dark:text-gray-300 dark:hover:text-[#ff7b47]">Quick Start</Link></li>
@@ -49,6 +49,7 @@ import { Link } from '@inertiajs/vue3';
                 <div>
                     <h2 class="mb-4 text-[13px] font-semibold uppercase tracking-wider text-muted-ink dark:text-[#9ca3af]">Resources</h2>
                     <ul class="space-y-2 text-[14px]">
+                        <li><a href="/#rust" class="text-charcoal transition-colors hover:text-orange-ink dark:text-gray-300 dark:hover:text-white">Rust example</a></li>
                         <li><a href="/llms.txt" class="text-charcoal transition-colors hover:text-orange-ink dark:text-gray-300 dark:hover:text-[#ff7b47]">llms.txt</a></li>
                         <li><a href="/llms-full.txt" class="text-charcoal transition-colors hover:text-orange-ink dark:text-gray-300 dark:hover:text-[#ff7b47]">llms-full.txt</a></li>
                         <li><a href="/sitemap.xml" class="text-charcoal transition-colors hover:text-orange-ink dark:text-gray-300 dark:hover:text-[#ff7b47]">Sitemap</a></li>

@@ -41,8 +41,8 @@ Route::get('/', function () {
         : [];
 
     return Inertia::render('Welcome', [
-        'title' => 'Fluent Elasticsearch and OpenSearch for PHP',
-        'description' => 'Sigmie is a fluent Elasticsearch and OpenSearch library for PHP and Laravel. Compare keyword, hybrid, and vector search live, inspect the generated DSL, and query CLIP images.',
+        'title' => 'Elasticsearch and OpenSearch for PHP and Rust',
+        'description' => 'Build keyword, vector, and hybrid search with Sigmie for PHP and Rust. Compare rankings on Elasticsearch and OpenSearch, explore the PHP API, and see a Rust query.',
         'href' => config('app.url') . '/',
         'card' => config('app.url') . '/og-image.png',
         'initialRelevance' => $presets['relevance'] ?? [],

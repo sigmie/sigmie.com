@@ -51,7 +51,7 @@
             'applicationCategory' => 'DeveloperApplication',
             'operatingSystem' => 'Cross-platform',
             'url' => config('app.url') . '/',
-            'description' => $defaultDescription,
+            'description' => $description,
             'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'USD'],
             'publisher' => ['@id' => $orgId],
         ];

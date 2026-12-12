@@ -7,6 +7,27 @@ test.describe('Page navigation', () => {
         await expect(page).toHaveTitle(/Sigmie/);
     });
 
+    test('homepage links to the Rust query separately from PHP installation', async ({ page }) => {
+        await page.goto('/');
+        await expect(page).toHaveTitle(/PHP and Rust/);
+        await expect(page.getByRole('heading', { level: 1 })).toContainText('PHP and Rust');
+        await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Rust example' }).click();
+        await expect(page).toHaveURL(/#rust$/);
+        const example = page.getByLabel('Rust search example');
+        await expect(example).toBeInViewport();
+        await expect(example).toContainText('.filter("brand:Summit")');
+    });
+
+    test('homepage visitors can copy the install command and open the quick start', async ({ page, context }) => {
+        await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+        await page.goto('/');
+        await page.getByRole('button', { name: 'Copy composer require sigmie/sigmie' }).first().click();
+        await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe('composer require sigmie/sigmie');
+        await page.getByRole('link', { name: 'PHP quick start' }).first().click();
+        await expect(page).toHaveURL(/\/docs\/v2\/quick-start$/);
+        await expect(page.locator('main h1')).toBeVisible();
+    });
+
     test('docs page loads with sidebar + content', async ({ page }) => {
         await page.goto('/docs/v2/introduction');
         await expect(page.locator('main h1')).toBeVisible();

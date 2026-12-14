@@ -133,4 +133,74 @@ class DocsMarkdownTest extends TestCase
         $this->assertStringContainsString('text/markdown', $response->headers->get('Content-Type'));
         $this->assertStringStartsWith('# Sigmie', $response->getContent());
     }
+
+    public function test_each_sitemap_page_shares_its_own_wide_square_and_portrait_images(): void
+    {
+        $this->withoutVite();
+        $sitemap = simplexml_load_string($this->get('/sitemap.xml')->assertOk()->getContent());
+        $base = rtrim(config('app.url'), '/');
+        $hashes = [];
+
+        foreach ($sitemap->url as $entry) {
+            $url = (string) $entry->loc;
+            $path = parse_url($url, PHP_URL_PATH);
+            $stem = $path === '/' ? '/cards/home' : "/cards{$path}";
+            $response = $this->get($path)->assertOk();
+            $alt = $path === '/' ? 'Sigmie — Elasticsearch and OpenSearch for PHP and Rust' : $response->viewData('page')['props']['title'];
+            $images = [];
+            $tags = [];
+
+            foreach (['' => 630, '-square' => 1200, '-portrait' => 1500] as $suffix => $height) {
+                $image = "{$stem}{$suffix}.png";
+                $file = public_path($image);
+                $this->assertFileExists($file);
+                $this->assertSame([1200, $height, IMAGETYPE_PNG], array_slice(getimagesize($file), 0, 3), $image);
+                $hash = sha1_file($file);
+                $this->assertNotContains($hash, $hashes, "Duplicate artwork for {$image}");
+                $hashes[] = $hash;
+                $src = $base . $image . '?v=' . substr($hash, 0, 10);
+                $images[] = $src;
+                $tags[] = '<meta property="og:image" content="' . $src . '">';
+                $tags[] = '<meta property="og:image:type" content="image/png">';
+                $tags[] = '<meta property="og:image:width" content="1200">';
+                $tags[] = '<meta property="og:image:height" content="' . $height . '">';
+                $tags[] = '<meta property="og:image:alt" content="' . e($alt) . '">';
+            }
+
+            $response->assertSeeInOrder($tags, false)
+                ->assertSee('<meta property="og:url" content="' . $url . '">', false)
+                ->assertSee('<meta name="twitter:card" content="summary_large_image">', false)
+                ->assertSee('<meta name="twitter:image" content="' . $images[0] . '">', false)
+                ->assertSee('<meta name="twitter:image:alt" content="' . e($alt) . '">', false)
+                ->assertSee('"image":' . json_encode($images, JSON_UNESCAPED_SLASHES), false);
+            $this->assertSame(3, substr_count($response->getContent(), 'property="og:image"'));
+        }
+    }
+
+    public function test_missing_wide_card_uses_home_art_and_missing_alternates_are_omitted(): void
+    {
+        $this->withoutVite();
+        $original = public_path();
+        $root = sys_get_temp_dir() . '/sigmie-' . bin2hex(random_bytes(8));
+        $this->app->usePublicPath($root);
+
+        try {
+            mkdir(public_path('cards/docs/v2'), 0755, true);
+            file_put_contents(public_path('cards/home.png'), 'home');
+            file_put_contents(public_path('cards/docs/v2/search-square.png'), 'square');
+            $this->get('/docs/v2/search')->assertOk()
+                ->assertSee('/cards/home.png?v=' . substr(sha1('home'), 0, 10), false)
+                ->assertDontSee('search-square.png')
+                ->assertDontSee('home-portrait.png');
+
+            file_put_contents(public_path('cards/docs/v2/search.png'), 'wide');
+            $this->get('/docs/v2/search')->assertOk()
+                ->assertSee('/cards/docs/v2/search.png?v=' . substr(sha1('wide'), 0, 10), false)
+                ->assertSee('/cards/docs/v2/search-square.png?v=' . substr(sha1('square'), 0, 10), false)
+                ->assertDontSee('search-portrait.png');
+        } finally {
+            $this->app->usePublicPath($original);
+            \Illuminate\Support\Facades\File::deleteDirectory($root);
+        }
+    }
 }

@@ -39,12 +39,12 @@ Route::get('/', function () {
     $presets = is_file($presetPath)
         ? json_decode((string) file_get_contents($presetPath), true)
         : [];
+    $baseUrl = rtrim((string) config('app.url'), '/');
 
     return Inertia::render('Welcome', [
         'title' => 'Elasticsearch and OpenSearch for PHP and Rust',
         'description' => 'Build keyword, vector, and hybrid search with Sigmie for PHP and Rust. Compare rankings on Elasticsearch and OpenSearch, explore the PHP API, and see a Rust query.',
-        'href' => config('app.url') . '/',
-        'card' => config('app.url') . '/og-image.png',
+        'href' => $baseUrl . '/',
         'initialRelevance' => $presets['relevance'] ?? [],
         'initialClip' => $presets['clip'] ?? ['query' => 'Owl', 'results' => []],
         'initialMcp' => $presets['mcp'] ?? [],
@@ -134,7 +134,7 @@ Route::any('/docs/{version}/{endpoint?}', function ($version, $endpoint, Markdow
     $heading = $metadata['title'] ?? ucfirst(str_replace('-', ' ', $endpoint ?? 'Documentation'));
     $title = "{$heading} — Sigmie Docs for PHP";
     $description = $metadata['description'] ?? config('app.description');
-    $card = config('app.url') . '/og-image.png';
+    $canonicalPath = "/docs/{$version}/{$endpoint}";
 
     $updatedAt = $documentation->lastModified($version, $endpoint);
 
@@ -144,8 +144,8 @@ Route::any('/docs/{version}/{endpoint?}', function ($version, $endpoint, Markdow
         'pageHeading' => $heading,
         'html' => $html,
         'headings' => $documentation->headings($html),
-        'card' => $card,
-        'href' => config('app.url') . "/docs/{$version}/{$endpoint}",
+        'card' => "cards{$canonicalPath}",
+        'href' => rtrim((string) config('app.url'), '/') . $canonicalPath,
         'description' => $description,
         'publishedAt' => $updatedAt,
         'updatedAt' => $updatedAt,

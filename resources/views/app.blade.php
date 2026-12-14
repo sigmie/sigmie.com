@@ -1,12 +1,26 @@
 @php
-    $defaultTitle = 'Sigmie — A modern Elasticsearch library for PHP';
-    $defaultDescription = 'Sigmie is a modern, developer-friendly Elasticsearch and OpenSearch library for PHP and Laravel. Fluent search, semantic and hybrid retrieval, no boilerplate.';
+    $defaultTitle = 'Sigmie — Elasticsearch and OpenSearch for PHP and Rust';
+    $defaultDescription = 'Build keyword, vector, and hybrid search with Sigmie for PHP and Rust. Fluent Elasticsearch and OpenSearch APIs with no boilerplate.';
     $props = $page['props'] ?? [];
     $component = $page['component'] ?? '';
     $title = $props['title'] ?? null;
     $description = $props['description'] ?? $defaultDescription;
-    $card = $props['card'] ?? (config('app.url') . '/og-image.png');
-    $href = $props['href'] ?? (config('app.url') . ($page['url'] ?? '/'));
+    $baseUrl = rtrim((string) config('app.url'), '/');
+    $cardStem = $props['card'] ?? 'cards/home';
+    if (! is_file(public_path("{$cardStem}.png"))) {
+        $cardStem = 'cards/home';
+    }
+
+    $cardImages = [];
+    foreach ([630 => '', 1200 => '-square', 1500 => '-portrait'] as $height => $suffix) {
+        $path = "{$cardStem}{$suffix}.png";
+        if (is_file(public_path($path))) {
+            $revision = substr(sha1_file(public_path($path)), 0, 10);
+            $cardImages[$height] = "{$baseUrl}/{$path}?v={$revision}";
+        }
+    }
+    $cardUrls = array_values($cardImages);
+    $href = $props['href'] ?? ($baseUrl . ($page['url'] ?? '/'));
     $publishedAt = $props['publishedAt'] ?? null;
     $updatedAt = $props['updatedAt'] ?? null;
     $proficiency = $props['proficiency'] ?? 'Beginner';
@@ -16,15 +30,16 @@
         str_contains($title, 'Sigmie') => $title,
         default => "{$title} — Sigmie",
     };
+    $cardAlt = $cardStem === 'cards/home' ? $defaultTitle : $headline;
 
-    $orgId = config('app.url') . '/#organization';
+    $orgId = $baseUrl . '/#organization';
     $graph = [
         [
             '@type' => 'Organization',
             '@id' => $orgId,
             'name' => 'Sigmie',
-            'url' => config('app.url') . '/',
-            'logo' => config('app.url') . '/logo.png',
+            'url' => $baseUrl . '/',
+            'logo' => $baseUrl . '/logo.png',
             'sameAs' => [
                 'https://github.com/sigmie',
                 'https://packagist.org/packages/sigmie/sigmie',
@@ -32,15 +47,15 @@
         ],
         [
             '@type' => 'WebSite',
-            '@id' => config('app.url') . '/#website',
-            'url' => config('app.url') . '/',
+            '@id' => $baseUrl . '/#website',
+            'url' => $baseUrl . '/',
             'name' => 'Sigmie',
             'publisher' => ['@id' => $orgId],
         ],
     ];
 
     $breadcrumbHub = match ($component) {
-        'Document' => ['name' => 'Docs', 'item' => config('app.url') . '/docs'],
+        'Document' => ['name' => 'Docs', 'item' => $baseUrl . '/docs'],
         default => null,
     };
 
@@ -50,8 +65,9 @@
             'name' => 'Sigmie',
             'applicationCategory' => 'DeveloperApplication',
             'operatingSystem' => 'Cross-platform',
-            'url' => config('app.url') . '/',
+            'url' => $baseUrl . '/',
             'description' => $description,
+            'image' => $cardUrls,
             'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'USD'],
             'publisher' => ['@id' => $orgId],
         ];
@@ -60,7 +76,7 @@
             '@type' => 'TechArticle',
             'headline' => $title,
             'description' => $description,
-            'image' => $card,
+            'image' => $cardUrls,
             'url' => $href,
             'mainEntityOfPage' => $href,
             'datePublished' => $publishedAt,
@@ -75,7 +91,7 @@
         $graph[] = [
             '@type' => 'BreadcrumbList',
             'itemListElement' => [
-                ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => config('app.url') . '/'],
+                ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => $baseUrl . '/'],
                 ['@type' => 'ListItem', 'position' => 2, 'name' => $breadcrumbHub['name'], 'item' => $breadcrumbHub['item']],
                 ['@type' => 'ListItem', 'position' => 3, 'name' => $title ?? $headline, 'item' => $href],
             ],
@@ -114,7 +130,13 @@
     <meta property="og:url" content="{{ $href }}">
     <meta property="og:title" content="{{ $headline }}">
     <meta property="og:description" content="{{ $description }}">
-    <meta property="og:image" content="{{ $card }}">
+    @foreach ($cardImages as $height => $image)
+    <meta property="og:image" content="{{ $image }}">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="{{ $height }}">
+    <meta property="og:image:alt" content="{{ $cardAlt }}">
+    @endforeach
     <meta property="og:site_name" content="Sigmie">
     <meta property="og:locale" content="en_US">
 
@@ -122,7 +144,8 @@
     <meta name="twitter:url" content="{{ $href }}">
     <meta name="twitter:title" content="{{ $headline }}">
     <meta name="twitter:description" content="{{ $description }}">
-    <meta name="twitter:image" content="{{ $card }}">
+    <meta name="twitter:image" content="{{ $cardUrls[0] }}">
+    <meta name="twitter:image:alt" content="{{ $cardAlt }}">
 
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
